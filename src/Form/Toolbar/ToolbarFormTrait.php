@@ -422,4 +422,17 @@ trait ToolbarFormTrait
     {
         $builder->add('billable', BillableSearchType::class);
     }
+
+    protected function addInvoiceTypeChoice(FormBuilderInterface $builder): void
+    {
+        $builder->add('types', ChoiceType::class, [
+            'label' => 'type',
+            'required' => false,
+            'multiple' => true,
+            'choices' => [
+                'timesheet' => 'timesheet',
+                'expense' => 'expense',
+            ],
+        ]);
+    }
 }

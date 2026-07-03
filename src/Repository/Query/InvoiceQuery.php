@@ -22,6 +22,10 @@ class InvoiceQuery extends TimesheetQuery
     private ?InvoiceTemplate $template = null;
     private ?\DateTime $invoiceDate = null;
     private bool $allowTemplateOverwrite = true;
+    /**
+     * @var array<string>
+     */
+    private array $types = [];
 
     public function __construct()
     {
@@ -32,6 +36,7 @@ class InvoiceQuery extends TimesheetQuery
             'state' => self::STATE_STOPPED,
             'billable' => true,
             'invoiceDate' => null,
+            'types' => [],
         ]);
     }
 
@@ -110,5 +115,35 @@ class InvoiceQuery extends TimesheetQuery
     public function setAllowTemplateOverwrite(bool $allowTemplateOverwrite): void
     {
         $this->allowTemplateOverwrite = $allowTemplateOverwrite;
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getTypes(): array
+    {
+        return $this->types;
+    }
+
+    /**
+     * @param array<string> $types
+     */
+    public function setTypes(array $types): void
+    {
+        $this->types = array_values(array_unique(array_filter($types, fn ($type) => \is_string($type) && $type !== '')));
+    }
+
+    public function hasTypes(): bool
+    {
+        return \count($this->types) > 0;
+    }
+
+    /**
+     * Whether items with the given ExportableItem::getType() should be included.
+     * An empty type filter means "include everything" (default behavior).
+     */
+    public function includesType(string $type): bool
+    {
+        return !$this->hasTypes() || \in_array($type, $this->types, true);
     }
 }

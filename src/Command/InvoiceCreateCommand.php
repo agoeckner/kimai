@@ -61,6 +61,7 @@ final class InvoiceCreateCommand extends Command
             ->addOption('timezone', null, InputOption::VALUE_OPTIONAL, 'Timezone for start and end date query (fallback: users timezone)', null)
             ->addOption('customer', null, InputOption::VALUE_OPTIONAL, 'Comma separated list of customer IDs', null)
             ->addOption('project', null, InputOption::VALUE_OPTIONAL, 'Comma separated list of project IDs', null)
+            ->addOption('type', null, InputOption::VALUE_OPTIONAL, 'Comma separated list of invoice item types to include, e.g. "timesheet,expense" (default: all types)', null)
             ->addOption('by-customer', null, InputOption::VALUE_NONE, 'If set, one invoice for each active customer in the given timerange is created')
             ->addOption('by-project', null, InputOption::VALUE_NONE, 'If set, one invoice for each active project in the given timerange is created')
             ->addOption('set-exported', null, InputOption::VALUE_NONE, '[DEPRECATED] this flag has no meaning any more: invoiced items are always exported')
@@ -184,6 +185,12 @@ final class InvoiceCreateCommand extends Command
             $searchTerm = new SearchTerm($input->getOption('search'));
         }
 
+        $types = [];
+        $typeFilter = $input->getOption('type');
+        if (!empty($typeFilter)) {
+            $types = array_map('trim', explode(',', $typeFilter));
+        }
+
         if ($input->getOption('preview') !== null) {
             $this->previewUniqueFile = (bool) $input->getOption('preview-unique');
             $this->previewDirectory = rtrim($input->getOption('preview'), '/') . '/';
@@ -204,6 +211,7 @@ final class InvoiceCreateCommand extends Command
         $defaultQuery->setCurrentUser($user);
         $defaultQuery->setSearchTerm($searchTerm);
         $defaultQuery->setExported($exportedFilter);
+        $defaultQuery->setTypes($types);
 
         /** @var Invoice[] $invoices */
         $invoices = [];

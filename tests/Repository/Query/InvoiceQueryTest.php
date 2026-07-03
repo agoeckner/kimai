@@ -46,5 +46,16 @@ class InvoiceQueryTest extends TimesheetQueryTest
         self::assertTrue($sut->isBillable());
         self::assertFalse($sut->isNotBillable());
         $this->assertBillable($sut);
+
+        self::assertSame([], $sut->getTypes());
+        self::assertFalse($sut->hasTypes());
+        self::assertTrue($sut->includesType('timesheet'));
+        self::assertTrue($sut->includesType('expense'));
+
+        $sut->setTypes(['timesheet', 'timesheet', '']);
+        self::assertTrue($sut->hasTypes());
+        self::assertSame(['timesheet'], $sut->getTypes());
+        self::assertTrue($sut->includesType('timesheet'));
+        self::assertFalse($sut->includesType('expense'));
     }
 }

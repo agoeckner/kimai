@@ -82,6 +82,7 @@ class InvoiceCreateCommandTest extends KernelTestCase
      * Allowed option: end
      * Allowed option: timezone
      * Allowed option: customer
+     * Allowed option: type
      * Allowed option: template
      * Allowed option: search
      * Allowed option: exported
@@ -226,6 +227,32 @@ class InvoiceCreateCommandTest extends KernelTestCase
 
         $output = $commandTester->getDisplay();
         self::assertStringContainsString('Created 1 invoice(s) ', $output);
+    }
+
+    public function testCreateInvoiceByCustomerIdWithMatchingType(): void
+    {
+        $start = new \DateTime('-2 months');
+        $end = new \DateTime();
+
+        $customer = $this->prepareFixtures($start)[0];
+
+        $commandTester = $this->createInvoice(['--user' => UserFixtures::USERNAME_SUPER_ADMIN, '--customer' => $customer->getId(), '--type' => 'timesheet', '--start' => $start->format('Y-m-d'), '--end' => $end->format('Y-m-d')]);
+
+        $output = $commandTester->getDisplay();
+        self::assertStringContainsString('Created 1 invoice(s) ', $output);
+    }
+
+    public function testCreateInvoiceByCustomerIdWithNonMatchingType(): void
+    {
+        $start = new \DateTime('-2 months');
+        $end = new \DateTime();
+
+        $customer = $this->prepareFixtures($start)[0];
+
+        $commandTester = $this->createInvoice(['--user' => UserFixtures::USERNAME_SUPER_ADMIN, '--customer' => $customer->getId(), '--type' => 'expense', '--start' => $start->format('Y-m-d'), '--end' => $end->format('Y-m-d')]);
+
+        $output = $commandTester->getDisplay();
+        self::assertStringContainsString('No invoice was generated', $output);
     }
 
     public function testCreateInvoiceByCustomerId(): void

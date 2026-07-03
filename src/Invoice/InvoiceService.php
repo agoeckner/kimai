@@ -273,6 +273,10 @@ class InvoiceService
             $items = array_merge($items, $repository->getInvoiceItemsForQuery($query));
         }
 
+        if ($query->hasTypes()) {
+            $items = array_values(array_filter($items, fn (ExportableItem $item) => $query->includesType($item->getType())));
+        }
+
         return $items;
     }
 

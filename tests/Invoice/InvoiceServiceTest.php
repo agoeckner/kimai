@@ -11,6 +11,7 @@ namespace App\Tests\Invoice;
 
 use App\Configuration\LocaleService;
 use App\Entity\Customer;
+use App\Entity\ExportableItem;
 use App\Entity\Invoice;
 use App\Entity\InvoiceTemplate;
 use App\Entity\Project;
@@ -321,6 +322,33 @@ class InvoiceServiceTest extends TestCase
         self::assertEquals(1.73, $models[2]->getCalculator()->getTotal());
         self::assertInstanceOf(InvoiceModel::class, $models[3]);
         self::assertEquals(0.0, $models[3]->getCalculator()->getTotal());
+    }
+
+    public function testGetInvoiceItemsFiltersByType(): void
+    {
+        $timesheet = new Timesheet();
+
+        $expense = $this->createMock(ExportableItem::class);
+        $expense->method('getType')->willReturn('expense');
+
+        $repo = $this->createMock(InvoiceItemRepositoryInterface::class);
+        $repo->method('getInvoiceItemsForQuery')->willReturn([$timesheet, $expense]);
+
+        $sut = $this->getSut([]);
+        $sut->addInvoiceItemRepository($repo);
+
+        $query = new InvoiceQuery();
+        self::assertCount(2, $sut->getInvoiceItems($query));
+
+        $query->setTypes(['expense']);
+        $items = $sut->getInvoiceItems($query);
+        self::assertCount(1, $items);
+        self::assertSame($expense, $items[0]);
+
+        $query->setTypes(['timesheet']);
+        $items = $sut->getInvoiceItems($query);
+        self::assertCount(1, $items);
+        self::assertSame($timesheet, $items[0]);
     }
 
     private function getNumberGeneratorSut(): DateNumberGenerator

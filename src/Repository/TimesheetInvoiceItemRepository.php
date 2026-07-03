@@ -26,6 +26,10 @@ final class TimesheetInvoiceItemRepository implements InvoiceItemRepositoryInter
      */
     public function getInvoiceItemsForQuery(InvoiceQuery $query): iterable
     {
+        if (!$query->includesType('timesheet')) {
+            return [];
+        }
+
         $query->addQueryHint(TimesheetQueryHint::CUSTOMER_META_FIELDS);
         $query->addQueryHint(TimesheetQueryHint::PROJECT_META_FIELDS);
         $query->addQueryHint(TimesheetQueryHint::ACTIVITY_META_FIELDS);

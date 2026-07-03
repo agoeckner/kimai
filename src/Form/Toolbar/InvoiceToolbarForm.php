@@ -37,6 +37,7 @@ final class InvoiceToolbarForm extends AbstractType
             $this->addTeamsChoice($builder);
         }
         $this->addExportStateChoice($builder);
+        $this->addInvoiceTypeChoice($builder);
         $builder->add('invoiceDate', DatePickerType::class, [
             'required' => true,
         ]);
